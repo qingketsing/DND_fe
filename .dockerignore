@@ -1,0 +1,7 @@
+.git
+.worktrees
+.next
+node_modules
+coverage
+dist
+npm-debug.log*
