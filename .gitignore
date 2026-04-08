@@ -1,0 +1,7 @@
+.worktrees/
+node_modules/
+.next/
+coverage/
+dist/
+.env
+.env.local
