@@ -5,9 +5,10 @@ import { useEffect, useState } from 'react'
 import { AppShell } from '@/components/app-shell'
 import { ChannelSidebar } from '@/components/channel-sidebar'
 import { ChatHeader } from '@/components/chat-header'
+import { MessageInput } from '@/components/message-input'
 import { MessageList } from '@/components/message-list'
 import { ServerRail } from '@/components/server-rail'
-import { createSession, getSession } from '@/lib/api'
+import { createSession, getSession, sendMessage } from '@/lib/api'
 import { clearStoredSessionId, readStoredSessionId, writeStoredSessionId } from '@/lib/session-storage'
 import type { HistoryRecord } from '@/lib/types'
 
@@ -96,6 +97,43 @@ export default function HomePage() {
     }
   }, [])
 
+  async function handleSubmit(content: string): Promise<boolean> {
+    if (!state.sessionId || !state.initialized || state.sendingMessage) {
+      return false
+    }
+
+    setState((current) => ({
+      ...current,
+      sendingMessage: true,
+      error: null
+    }))
+
+    try {
+      const response = await sendMessage(state.sessionId, {
+        userId: 'user-1',
+        userName: 'Player',
+        content: content.trim()
+      })
+
+      setState((current) => ({
+        ...current,
+        history: response.history,
+        sendingMessage: false,
+        error: null
+      }))
+
+      return true
+    } catch {
+      setState((current) => ({
+        ...current,
+        sendingMessage: false,
+        error: 'Message failed to send. Try again.'
+      }))
+
+      return false
+    }
+  }
+
   return (
     <AppShell
       rail={<ServerRail />}
@@ -109,9 +147,12 @@ export default function HomePage() {
       header={<ChatHeader statusLabel={getStatusLabel(state)} />}
       messages={<MessageList history={state.history} />}
       composer={
-        <div className="border-t border-[var(--border)] px-6 py-5 text-sm text-[var(--text-muted)]">
-          Composer pending
-        </div>
+        <MessageInput
+          disabled={!state.initialized || state.creatingSession}
+          error={state.error}
+          onSubmit={handleSubmit}
+          sending={state.sendingMessage}
+        />
       }
     />
   )

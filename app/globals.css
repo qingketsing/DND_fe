@@ -12,6 +12,7 @@
   --text-secondary: #aeb3c8;
   --text-muted: #7f86a3;
   --accent: #7c5cff;
+  --accent-hover: #9277ff;
   --accent-soft: rgba(124, 92, 255, 0.16);
   --border: rgba(255, 255, 255, 0.08);
 }
@@ -24,8 +25,17 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  background: radial-gradient(circle at top, rgba(124, 92, 255, 0.14), transparent 32%),
-    var(--bg-app);
+  background:
+    radial-gradient(circle at top, rgba(124, 92, 255, 0.14), transparent 32%),
+    linear-gradient(180deg, #25283a 0%, #1e1f29 42%, #171821 100%);
   color: var(--text-primary);
   font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  overflow: hidden;
+}
+
+textarea::placeholder {
+  color: var(--text-muted);
 }

@@ -8,6 +8,11 @@ describe('HomePage', () => {
 
     expect(screen.getByText('DM Table')).toBeInTheDocument()
     expect(screen.getAllByText('# dm-table').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Waiting on the DM').length).toBeGreaterThan(0)
+  })
+
+  it('renders the message composer placeholder', () => {
+    render(<HomePage />)
+
+    expect(screen.getByPlaceholderText('Send a message to the DM...')).toBeInTheDocument()
   })
 })

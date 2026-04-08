@@ -22,9 +22,9 @@ export function AppShell({
         <aside className="hidden border-r border-[var(--border)] bg-[var(--bg-panel)] md:block">
           {sidebar}
         </aside>
-        <section className="flex min-h-screen flex-col bg-[var(--bg-panel-2)]">
+        <section className="flex min-h-screen min-w-0 flex-col bg-[var(--bg-panel-2)]">
           {header}
-          <div className="flex-1 overflow-hidden">{messages}</div>
+          <div className="min-h-0 flex-1 overflow-hidden">{messages}</div>
           {composer}
         </section>
       </div>

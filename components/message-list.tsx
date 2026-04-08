@@ -13,8 +13,22 @@ export function MessageList({ history }: { history: HistoryRecord[] }) {
     }
   }, [history])
 
+  if (history.length === 0) {
+    return (
+      <div className="flex h-full items-center justify-center px-6 py-10">
+        <div className="max-w-md rounded-3xl border border-[var(--border)] bg-black/10 px-6 py-8 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">Channel Ready</p>
+          <h3 className="mt-3 text-xl font-semibold text-[var(--text-primary)]">The table is quiet.</h3>
+          <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+            Start the scene with a question, an action, or a rules lookup.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div ref={containerRef} className="h-full overflow-y-auto px-6 py-6">
+    <div ref={containerRef} className="h-full overflow-y-auto px-4 py-4 md:px-6 md:py-6">
       <div className="mx-auto flex max-w-4xl flex-col gap-4">
         {history.map((entry) => {
           const isAgent = entry.source === 'agent'
@@ -25,7 +39,9 @@ export function MessageList({ history }: { history: HistoryRecord[] }) {
               key={entry.id}
               className={[
                 'rounded-2xl px-4 py-3',
-                isAgent ? 'border border-[var(--border)] bg-[var(--accent-soft)]/80' : '',
+                isAgent
+                  ? 'border border-[var(--border)] bg-[var(--accent-soft)]/80 shadow-[inset_3px_0_0_var(--accent)]'
+                  : '',
                 isSystem ? 'text-sm text-[var(--text-muted)]' : 'bg-transparent'
               ].join(' ')}
             >
