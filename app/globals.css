@@ -1,19 +1,29 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
+@tailwind utilities source(none);
+
+@source "../app";
+@source "../components";
+@source "../lib";
 
 :root {
-  --bg-app: #1e1f29;
-  --bg-sidebar: #171821;
-  --bg-panel: #202332;
-  --bg-panel-2: #2a2e42;
-  --bg-input: #262a3b;
-  --text-primary: #f3f4fb;
-  --text-secondary: #aeb3c8;
-  --text-muted: #7f86a3;
-  --accent: #7c5cff;
-  --accent-hover: #9277ff;
-  --accent-soft: rgba(124, 92, 255, 0.16);
+  --bg-app: #15161d;
+  --bg-sidebar: #111318;
+  --bg-panel: #181a21;
+  --bg-panel-2: #20232b;
+  --bg-input: #2f3442;
+  --bg-input-soft: rgba(255, 255, 255, 0.05);
+  --bg-composer: rgba(55, 65, 81, 0.92);
+  --text-primary: #f8fafc;
+  --text-secondary: #d6d9e0;
+  --text-muted: #94a3b8;
+  --accent: #f43f84;
+  --accent-hover: #fb5b98;
+  --accent-soft: rgba(244, 114, 182, 0.14);
+  --avatar-player-start: #fb7185;
+  --avatar-player-end: #f59e0b;
+  --avatar-dm-start: #8b5cf6;
+  --avatar-dm-end: #ec4899;
   --border: rgba(255, 255, 255, 0.08);
 }
 

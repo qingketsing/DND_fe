@@ -1,13 +1,21 @@
 export function ServerRail() {
   return (
-    <div className="flex h-full flex-col items-center gap-4 p-4">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent)] font-semibold text-white shadow-[0_10px_35px_rgba(124,92,255,0.35)]">
-        DM
+    <div
+      className="flex h-full flex-col items-center gap-[14px] px-0 py-[18px]"
+      style={{
+        background:
+          'radial-gradient(circle at top, rgba(244, 114, 182, 0.18), transparent 36%), #111318'
+      }}
+    >
+      <div
+        className="grid h-[46px] w-[46px] place-items-center rounded-[16px] text-[18px] font-bold text-white"
+        style={{ background: 'linear-gradient(135deg, #ff8a5b, #f43f84)' }}
+      >
+        D
       </div>
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border)] bg-white/5 text-sm text-[var(--text-primary)]">
-        C
-      </div>
-      <div className="h-10 w-1 rounded-full bg-[var(--accent)]" />
+      <div className="h-[46px] w-[46px] rounded-[16px] bg-white/5" />
+      <div className="h-[46px] w-[46px] rounded-[16px] bg-white/5" />
+      <div className="h-[46px] w-[46px] rounded-[16px] bg-white/5" />
     </div>
   )
 }

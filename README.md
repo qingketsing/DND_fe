@@ -9,28 +9,36 @@ npm install
 npm run dev
 ```
 
-The frontend expects:
+The frontend server proxies backend requests through Next route handlers.
+
+Typical host-side setup:
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+INTERNAL_API_BASE_URL=http://localhost:8080
 ```
 
 ## Docker Dev
 
 This project includes a frontend-only Docker workflow. It does not join or modify the backend compose stack.
 
-The browser still talks to the backend directly, so `NEXT_PUBLIC_API_BASE_URL` must be a browser-reachable address.
+The browser only talks to the frontend origin. The Next.js server then proxies `/api/*` requests to the backend using `INTERNAL_API_BASE_URL`.
 
-Typical local setup:
+For the current backend compose project, use:
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+INTERNAL_API_BASE_URL=http://dnd-app:8080
 ```
 
 Create the docker env file:
 
 ```bash
 cp .env.docker.example .env.docker
+```
+
+Make sure the backend stack is already running first:
+
+```bash
+docker compose -f /home/qingke/DND-AI-BOT/compose.yaml up -d
 ```
 
 Start the frontend container:
@@ -54,5 +62,9 @@ docker compose -f compose.frontend.yaml down
 ## Notes
 
 - The compose file mounts the repository for hot reload.
-- `node_modules` and `.next` use named Docker volumes so the bind mount does not clobber container dependencies.
-- If your browser cannot reach the backend at `localhost:8080`, change `NEXT_PUBLIC_API_BASE_URL` in `.env.docker`.
+- `node_modules` uses a named Docker volume so the bind mount does not clobber container dependencies.
+- `.next` uses its own named Docker volume so host-side `next build` output does not corrupt the container's dev cache.
+- The dev container clears that isolated `.next` cache on startup to avoid stale server/client build artifacts causing hydration mismatches.
+- The frontend container joins the backend Docker network `dnd-ai-bot_default`.
+- The browser no longer needs direct access to port `8080`.
+- If your backend container name or network changes, update `INTERNAL_API_BASE_URL` in `.env.docker`.

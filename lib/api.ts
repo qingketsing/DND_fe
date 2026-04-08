@@ -1,16 +1,7 @@
 import type { SendMessageInput, SessionResponse } from '@/lib/types'
 
-function getBaseUrl(): string {
-  const value = process.env.NEXT_PUBLIC_API_BASE_URL
-  if (!value) {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL is not configured')
-  }
-
-  return value.replace(/\/$/, '')
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${getBaseUrl()}${path}`, {
+  const response = await fetch(path, {
     headers: {
       'Content-Type': 'application/json'
     },
@@ -25,21 +16,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export function createSession(): Promise<SessionResponse> {
-  return request<SessionResponse>('/sessions', {
-    method: 'POST'
+  return request<SessionResponse>('/api/sessions', {
+    method: 'POST',
+    body: JSON.stringify({
+      channel: 'web'
+    })
   })
 }
 
 export function getSession(sessionId: string): Promise<SessionResponse> {
-  return request<SessionResponse>(`/sessions/${sessionId}`)
+  return request<SessionResponse>(`/api/sessions/${sessionId}`)
 }
 
 export function sendMessage(
   sessionId: string,
   input: SendMessageInput
 ): Promise<SessionResponse> {
-  return request<SessionResponse>(`/sessions/${sessionId}/messages`, {
+  return request<SessionResponse>(`/api/sessions/${sessionId}/messages`, {
     method: 'POST',
-    body: JSON.stringify(input)
+    body: JSON.stringify({
+      user_id: input.userId,
+      user_name: input.userName,
+      content: input.content
+    })
   })
 }

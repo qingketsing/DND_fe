@@ -8,4 +8,4 @@ RUN npm ci
 
 EXPOSE 3000
 
-CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0", "--port", "3000"]
+CMD ["sh", "-lc", "mkdir -p .next && rm -rf .next/* .next/.[!.]* .next/..?* 2>/dev/null || true && npm run dev -- --hostname 0.0.0.0 --port 3000"]

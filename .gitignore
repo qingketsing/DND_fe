@@ -1,7 +1,28 @@
 .worktrees/
 node_modules/
+
+# Build output
 .next/
-coverage/
+.next.docker-owned/
 dist/
+coverage/
+
+# Local environment
 .env
 .env.local
+.env.docker
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local tooling
+.superpowers/
+.codex
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

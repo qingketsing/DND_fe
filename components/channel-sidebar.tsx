@@ -8,16 +8,34 @@ export function ChannelSidebar({
   statusLabel: string
 }) {
   return (
-    <div className="flex h-full flex-col p-6">
-      <p className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">Campaign</p>
-      <h1 className="mt-4 text-2xl font-semibold">DM Table</h1>
-      <p className="mt-3 text-sm text-[var(--text-secondary)]"># dm-table</p>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">{subtitle}</p>
-      <div className="mt-8 rounded-2xl border border-[var(--border)] bg-black/10 p-4">
-        <p className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">Session</p>
-        <p className="mt-2 break-all text-sm text-[var(--text-primary)]">{sessionId ?? 'Pending'}</p>
-        <p className="mt-4 text-xs uppercase tracking-[0.2em] text-[var(--text-muted)]">Status</p>
-        <p className="mt-2 text-sm text-[var(--text-primary)]">{statusLabel}</p>
+    <div className="flex h-full flex-col px-[18px] py-6">
+      <p className="text-xs uppercase tracking-[0.16em]" style={{ color: '#64748b' }}>
+        Campaign
+      </p>
+      <h1 className="mt-4 text-[28px] font-semibold tracking-[-0.02em]">DM Table</h1>
+      <div
+        className="mt-4 rounded-[14px] px-[14px] py-3"
+        style={{ backgroundColor: 'rgba(244, 114, 182, 0.12)', color: '#f8fafc' }}
+      >
+        <p className="text-sm font-semibold"># dm-table</p>
+      </div>
+      <p className="mt-4 text-sm leading-6" style={{ color: '#cbd5e1' }}>
+        {subtitle}
+      </p>
+      <div
+        className="mt-5 rounded-[18px] px-4 py-4"
+        style={{ backgroundColor: 'rgba(255, 255, 255, 0.03)', color: '#cbd5e1' }}
+      >
+        <p className="text-xs uppercase tracking-[0.16em]" style={{ color: '#64748b' }}>
+          Session
+        </p>
+        <p className="mt-2 break-all text-sm font-medium text-[var(--text-primary)]">
+          {sessionId ?? 'Pending'}
+        </p>
+        <p className="mt-4 text-xs uppercase tracking-[0.16em]" style={{ color: '#64748b' }}>
+          Status
+        </p>
+        <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">{statusLabel}</p>
       </div>
     </div>
   )

@@ -26,6 +26,11 @@ describe('MessageList', () => {
   it('renders user and agent messages in a channel-style feed', () => {
     render(<MessageList history={history} />)
 
+    const viewport = screen.getByTestId('message-feed-scroll')
+
+    expect(viewport.className).toContain('overflow-y-auto')
+    expect(viewport.className).toContain('pb-[190px]')
+    expect(screen.getByText("Tonight's session")).toBeInTheDocument()
     expect(screen.getByText('Player')).toBeInTheDocument()
     expect(screen.getByText('DM Agent')).toBeInTheDocument()
     expect(screen.getByText('Open the door')).toBeInTheDocument()

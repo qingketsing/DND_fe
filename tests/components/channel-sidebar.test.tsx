@@ -12,6 +12,7 @@ describe('ChannelSidebar', () => {
       />
     )
 
+    expect(screen.getByText('Campaign').className).toContain('tracking-[0.16em]')
     expect(screen.getByText('# dm-table')).toBeInTheDocument()
     expect(screen.getByText('sess-1')).toBeInTheDocument()
     expect(screen.getByText('Connected')).toBeInTheDocument()

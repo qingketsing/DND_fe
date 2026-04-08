@@ -13,13 +13,8 @@ const sessionResponse = {
 describe('api helpers', () => {
   const originalFetch = global.fetch
 
-  beforeEach(() => {
-    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost:8080')
-  })
-
   afterEach(() => {
     global.fetch = originalFetch
-    vi.unstubAllEnvs()
   })
 
   it('creates a session', async () => {
@@ -29,11 +24,14 @@ describe('api helpers', () => {
     }) as typeof fetch
 
     await expect(createSession()).resolves.toEqual(sessionResponse)
-    expect(global.fetch).toHaveBeenCalledWith('http://localhost:8080/sessions', {
+    expect(global.fetch).toHaveBeenCalledWith('/api/sessions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
-      }
+      },
+      body: JSON.stringify({
+        channel: 'web'
+      })
     })
   })
 
@@ -44,6 +42,11 @@ describe('api helpers', () => {
     }) as typeof fetch
 
     await expect(getSession('sess-1')).resolves.toEqual(sessionResponse)
+    expect(global.fetch).toHaveBeenCalledWith('/api/sessions/sess-1', {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
   })
 
   it('sends a message', async () => {
@@ -59,6 +62,17 @@ describe('api helpers', () => {
         content: 'Open the door'
       })
     ).resolves.toEqual(sessionResponse)
+    expect(global.fetch).toHaveBeenCalledWith('/api/sessions/sess-1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        user_id: 'user-1',
+        user_name: 'Player',
+        content: 'Open the door'
+      })
+    })
   })
 
   it('throws a readable error for non-2xx responses', async () => {
