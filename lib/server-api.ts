@@ -1,13 +1,12 @@
 function copyRequestHeaders(request: Request): HeadersInit | undefined {
-  const contentType = request.headers.get('content-type')
-
-  if (!contentType) {
-    return undefined
+  const headers: Record<string, string> = {}
+  for (const [key, value] of request.headers.entries()) {
+    if (key === 'content-type' || key === 'cookie') {
+      headers[key] = value
+    }
   }
 
-  return {
-    'content-type': contentType
-  }
+  return Object.keys(headers).length > 0 ? headers : undefined
 }
 
 export function getInternalApiBaseUrl(): string {
@@ -27,9 +26,14 @@ export async function proxyJsonRequest(request: Request, path: string): Promise<
   const responseBody = await upstream.text()
   const responseHeaders = new Headers()
   const contentType = upstream.headers.get('content-type')
+  const setCookie = upstream.headers.get('set-cookie')
 
   if (contentType) {
     responseHeaders.set('content-type', contentType)
+  }
+
+  if (setCookie) {
+    responseHeaders.set('set-cookie', setCookie)
   }
 
   return new Response(responseBody, {

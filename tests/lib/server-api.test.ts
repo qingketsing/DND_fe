@@ -36,13 +36,13 @@ describe('server api proxy helpers', () => {
 
     vi.stubEnv('INTERNAL_API_BASE_URL', 'http://dnd-app:8080')
 
-    const request = new Request('http://localhost:3000/api/sessions', {
+    const request = {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        entries: () => [['content-type', 'application/json']][Symbol.iterator]()
       },
-      body: JSON.stringify({ userName: 'Player' })
-    })
+      text: async () => JSON.stringify({ userName: 'Player' })
+    } as unknown as Request
 
     const response = await proxyJsonRequest(request, '/sessions')
 
@@ -55,5 +55,58 @@ describe('server api proxy helpers', () => {
     })
     expect(response.status).toBe(201)
     await expect(response.json()).resolves.toEqual({ id: 'sess-1' })
+  })
+
+  it('forwards incoming cookie header upstream', async () => {
+    global.fetch = vi.fn().mockResolvedValue(
+      new Response('{}', {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+    ) as typeof fetch
+
+    vi.stubEnv('INTERNAL_API_BASE_URL', 'http://dnd-app:8080')
+
+    const request = {
+      method: 'GET',
+      headers: {
+        entries: () => [['cookie', 'session=abc']][Symbol.iterator]()
+      },
+      text: async () => ''
+    } as unknown as Request
+
+    await proxyJsonRequest(request, '/auth/me')
+
+    expect(global.fetch).toHaveBeenCalledWith('http://dnd-app:8080/auth/me', {
+      method: 'GET',
+      headers: {
+        cookie: 'session=abc'
+      },
+      body: undefined
+    })
+  })
+
+  it('copies set-cookie from upstream response', async () => {
+    const upstream = new Response('{}', {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'set-cookie': 'session=abc; Path=/; HttpOnly'
+      }
+    })
+
+    global.fetch = vi.fn().mockResolvedValue(upstream) as typeof fetch
+    vi.stubEnv('INTERNAL_API_BASE_URL', 'http://dnd-app:8080')
+
+    const response = await proxyJsonRequest(
+      new Request('http://localhost:3000/api/auth/login', {
+        method: 'POST'
+      }),
+      '/auth/login'
+    )
+
+    expect(response.headers.get('set-cookie')).toContain('session=abc')
   })
 })

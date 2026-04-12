@@ -1,16 +1,36 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { vi } from 'vitest'
 
-import HomePage from '@/app/page'
+import SessionDetailPage from '@/app/(app)/sessions/[id]/page'
 import * as api from '@/lib/api'
-import * as storage from '@/lib/session-storage'
+
+const routerMock = {
+  push: vi.fn(),
+  replace: vi.fn()
+}
 
 vi.mock('@/lib/api')
-vi.mock('@/lib/session-storage')
+vi.mock('next/navigation', () => ({
+  useRouter: () => routerMock,
+  useParams: () => ({
+    id: 'sess-1'
+  })
+}))
+
+vi.mock('@/lib/auth-context', () => ({
+  useAuth: () => ({
+    initialized: true,
+    authenticated: true,
+    user: { id: 'user-1', email: 'user@opencumt.org', display_name: 'Player' },
+    logout: vi.fn()
+  })
+}))
 
 const sessionResponse = {
   id: 'sess-1',
-  channel: 'dm-table',
+  user_id: 'user-1',
+  title: 'Rules Q&A',
+  channel: 'web',
   history: [
     {
       id: 'msg-1',
@@ -25,16 +45,15 @@ const sessionResponse = {
   updated_at: '2026-04-08T00:00:00Z'
 }
 
-describe('HomePage session initialization', () => {
+describe('SessionDetailPage session initialization', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('restores a saved session on load', async () => {
-    vi.mocked(storage.readStoredSessionId).mockReturnValue('sess-1')
+  it('loads the requested session on mount', async () => {
     vi.mocked(api.getSession).mockResolvedValue(sessionResponse)
 
-    render(<HomePage />)
+    render(<SessionDetailPage />)
 
     await waitFor(() => {
       expect(screen.getAllByText('Connected').length).toBeGreaterThan(0)
@@ -44,18 +63,13 @@ describe('HomePage session initialization', () => {
     expect(screen.getByText('The hall is silent.')).toBeInTheDocument()
   })
 
-  it('creates a new session when restore fails', async () => {
-    vi.mocked(storage.readStoredSessionId).mockReturnValue('stale-session')
+  it('shows an error when loading the session fails', async () => {
     vi.mocked(api.getSession).mockRejectedValue(new Error('not found'))
-    vi.mocked(api.createSession).mockResolvedValue(sessionResponse)
 
-    render(<HomePage />)
+    render(<SessionDetailPage />)
 
     await waitFor(() => {
-      expect(api.createSession).toHaveBeenCalled()
+      expect(screen.getByText('not found')).toBeInTheDocument()
     })
-
-    expect(storage.clearStoredSessionId).toHaveBeenCalled()
-    expect(storage.writeStoredSessionId).toHaveBeenCalledWith('sess-1')
   })
 })

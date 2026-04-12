@@ -1,10 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createSession, getSession, sendMessage } from '@/lib/api'
+import { createSession, getCurrentUser, getSession, sendMessage } from '@/lib/api'
 
 const sessionResponse = {
   id: 'sess-1',
-  channel: 'dm-table',
+  user_id: 'user-1',
+  title: 'New Session',
+  channel: 'web',
   history: [],
   created_at: '2026-04-08T00:00:00Z',
   updated_at: '2026-04-08T00:00:00Z'
@@ -26,6 +28,7 @@ describe('api helpers', () => {
     await expect(createSession()).resolves.toEqual(sessionResponse)
     expect(global.fetch).toHaveBeenCalledWith('/api/sessions', {
       method: 'POST',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json'
       },
@@ -43,35 +46,55 @@ describe('api helpers', () => {
 
     await expect(getSession('sess-1')).resolves.toEqual(sessionResponse)
     expect(global.fetch).toHaveBeenCalledWith('/api/sessions/sess-1', {
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json'
       }
     })
   })
 
-  it('sends a message', async () => {
+  it('sends only content when posting a message', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => sessionResponse
     }) as typeof fetch
 
-    await expect(
-      sendMessage('sess-1', {
-        userId: 'user-1',
-        userName: 'Player',
-        content: 'Open the door'
-      })
-    ).resolves.toEqual(sessionResponse)
+    await expect(sendMessage('sess-1', { content: 'Open the door' })).resolves.toEqual(
+      sessionResponse
+    )
     expect(global.fetch).toHaveBeenCalledWith('/api/sessions/sess-1/messages', {
       method: 'POST',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        user_id: 'user-1',
-        user_name: 'Player',
         content: 'Open the door'
       })
+    })
+  })
+
+  it('includes credentials when requesting current user', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        success: true,
+        message: 'current user loaded',
+        user: {
+          id: 'user-1',
+          email: 'user@opencumt.org',
+          display_name: 'Qingke'
+        }
+      })
+    }) as typeof fetch
+
+    await getCurrentUser()
+
+    expect(global.fetch).toHaveBeenCalledWith('/api/auth/me', {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json'
+      }
     })
   })
 

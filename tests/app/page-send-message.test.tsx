@@ -2,22 +2,42 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { vi } from 'vitest'
 
-import HomePage from '@/app/page'
+import SessionDetailPage from '@/app/(app)/sessions/[id]/page'
 import * as api from '@/lib/api'
-import * as storage from '@/lib/session-storage'
+
+const routerMock = {
+  push: vi.fn(),
+  replace: vi.fn()
+}
 
 vi.mock('@/lib/api')
-vi.mock('@/lib/session-storage')
+vi.mock('next/navigation', () => ({
+  useRouter: () => routerMock,
+  useParams: () => ({
+    id: 'sess-1'
+  })
+}))
+
+vi.mock('@/lib/auth-context', () => ({
+  useAuth: () => ({
+    initialized: true,
+    authenticated: true,
+    user: { id: 'user-1', email: 'user@opencumt.org', display_name: 'Player' },
+    logout: vi.fn()
+  })
+}))
 
 const initialSession = {
   id: 'sess-1',
-  channel: 'dm-table',
+  user_id: 'user-1',
+  title: 'Rules Q&A',
+  channel: 'web',
   history: [],
   created_at: '2026-04-08T00:00:00Z',
   updated_at: '2026-04-08T00:00:00Z'
 }
 
-describe('HomePage send flow', () => {
+describe('Session detail send flow', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -25,7 +45,6 @@ describe('HomePage send flow', () => {
   it('replaces history from the backend response on send', async () => {
     const user = userEvent.setup()
 
-    vi.mocked(storage.readStoredSessionId).mockReturnValue('sess-1')
     vi.mocked(api.getSession).mockResolvedValue(initialSession)
     vi.mocked(api.sendMessage).mockResolvedValue({
       ...initialSession,
@@ -49,32 +68,29 @@ describe('HomePage send flow', () => {
       ]
     })
 
-    render(<HomePage />)
+    render(<SessionDetailPage />)
 
-    const input = await screen.findByPlaceholderText('Send a message to the DM...')
+    await screen.findByText('Rules Q&A')
+    const input = screen.getByPlaceholderText('Send a message to the DM...')
     await user.type(input, 'Open the door{enter}')
 
     await waitFor(() => {
-      expect(api.sendMessage).toHaveBeenCalledWith('sess-1', {
-        userId: 'user-1',
-        userName: 'Player',
-        content: 'Open the door'
-      })
+      expect(api.sendMessage).toHaveBeenCalledWith('sess-1', { content: 'Open the door' })
     })
 
-    expect(screen.getByText('The latch gives way.')).toBeInTheDocument()
+    expect(await screen.findByText('The latch gives way.')).toBeInTheDocument()
   })
 
   it('keeps the draft and shows an error when send fails', async () => {
     const user = userEvent.setup()
 
-    vi.mocked(storage.readStoredSessionId).mockReturnValue('sess-1')
     vi.mocked(api.getSession).mockResolvedValue(initialSession)
     vi.mocked(api.sendMessage).mockRejectedValue(new Error('boom'))
 
-    render(<HomePage />)
+    render(<SessionDetailPage />)
 
-    const input = await screen.findByPlaceholderText('Send a message to the DM...')
+    await screen.findByText('Rules Q&A')
+    const input = screen.getByPlaceholderText('Send a message to the DM...')
     await user.type(input, 'Listen at the door{enter}')
 
     await waitFor(() => {

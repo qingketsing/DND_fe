@@ -1,23 +1,27 @@
 export function ChannelSidebar({
   sessionId,
   subtitle,
-  statusLabel
+  statusLabel,
+  title = 'DM Table',
+  channelName = '# dm-table'
 }: {
   sessionId: string | null
   subtitle: string
   statusLabel: string
+  title?: string
+  channelName?: string
 }) {
   return (
     <div className="flex h-full flex-col px-[18px] py-6">
       <p className="text-xs uppercase tracking-[0.16em]" style={{ color: '#64748b' }}>
         Campaign
       </p>
-      <h1 className="mt-4 text-[28px] font-semibold tracking-[-0.02em]">DM Table</h1>
+      <h1 className="mt-4 text-[28px] font-semibold tracking-[-0.02em]">{title}</h1>
       <div
         className="mt-4 rounded-[14px] px-[14px] py-3"
         style={{ backgroundColor: 'rgba(244, 114, 182, 0.12)', color: '#f8fafc' }}
       >
-        <p className="text-sm font-semibold"># dm-table</p>
+        <p className="text-sm font-semibold">{channelName}</p>
       </div>
       <p className="mt-4 text-sm leading-6" style={{ color: '#cbd5e1' }}>
         {subtitle}
