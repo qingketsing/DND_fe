@@ -1,7 +1,7 @@
-.git
-.worktrees
-.next
+Dockerfile
+.dockerignore
 node_modules
-coverage
-dist
-npm-debug.log*
+npm-debug.log
+README.md
+.next
+.git

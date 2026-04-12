@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from 'react'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 export function AuthCard({
   title,
@@ -6,11 +7,15 @@ export function AuthCard({
   children
 }: PropsWithChildren<{ title: string; subtitle: string }>) {
   return (
-    <div className="w-full max-w-md rounded-[28px] border border-white/10 bg-[rgba(27,29,36,0.94)] p-6 shadow-[0_24px_60px_rgba(15,23,42,0.45)]">
-      <p className="text-xs uppercase tracking-[0.18em] text-[var(--text-muted)]">DM Table</p>
-      <h1 className="mt-4 text-3xl font-semibold text-[var(--text-primary)]">{title}</h1>
-      <p className="mt-2 text-sm text-[var(--text-secondary)]">{subtitle}</p>
-      <div className="mt-6">{children}</div>
-    </div>
+    <Card className="w-full max-w-md bg-[rgba(27,29,36,0.94)] border-white/10 shadow-[0_24px_60px_rgba(15,23,42,0.45)]">
+      <CardHeader>
+        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">DM Table</p>
+        <CardTitle className="text-3xl text-foreground">{title}</CardTitle>
+        <CardDescription className="text-muted-foreground">{subtitle}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {children}
+      </CardContent>
+    </Card>
   )
 }

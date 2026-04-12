@@ -5,6 +5,9 @@ import { useState, type FormEvent } from 'react'
 import { useAuth } from '@/lib/auth-context'
 import { login } from '@/lib/api'
 import { getErrorMessage } from '@/lib/error-messages'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const { refreshAuth } = useAuth()
@@ -40,33 +43,35 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <label className="block">
-        <span className="mb-2 block text-sm text-[var(--text-secondary)]">Email</span>
-        <input
-          className="w-full rounded-2xl border border-white/10 bg-[var(--bg-panel)] px-4 py-3 text-[var(--text-primary)] outline-none"
-          onChange={(event) => setEmail(event.target.value)}
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input
+          id="email"
           type="email"
+          placeholder="name@example.com"
           value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
         />
-      </label>
-      <label className="block">
-        <span className="mb-2 block text-sm text-[var(--text-secondary)]">Password</span>
-        <input
-          className="w-full rounded-2xl border border-white/10 bg-[var(--bg-panel)] px-4 py-3 text-[var(--text-primary)] outline-none"
-          onChange={(event) => setPassword(event.target.value)}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="password">Password</Label>
+        <Input
+          id="password"
           type="password"
           value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          required
         />
-      </label>
-      {error ? <p className="text-sm text-red-300">{error}</p> : null}
-      <button
-        className="w-full rounded-2xl px-4 py-3 font-semibold text-white disabled:opacity-50"
-        disabled={submitting}
-        style={{ background: 'linear-gradient(135deg, #fb7185, #ec4899)' }}
+      </div>
+      {error ? <p className="text-sm font-medium text-destructive">{error}</p> : null}
+      <Button
+        className="w-full"
         type="submit"
+        disabled={submitting}
       >
         {submitting ? 'Logging in...' : 'Login'}
-      </button>
+      </Button>
     </form>
   )
 }
