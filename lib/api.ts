@@ -1,6 +1,8 @@
 import type {
   AuthSuccessResponse,
+  EnqueueMessageResponse,
   LogoutSuccessResponse,
+  MessageStatusResponse,
   SendMessageInput,
   SessionListResponse,
   SessionResponse
@@ -46,6 +48,12 @@ export function getSessions(): Promise<SessionListResponse> {
   return request<SessionListResponse>('/api/sessions')
 }
 
+export function deleteSession(sessionId: string): Promise<void> {
+  return request<void>(`/api/sessions/${sessionId}`, {
+    method: 'DELETE'
+  })
+}
+
 export function getCurrentUser(): Promise<AuthSuccessResponse> {
   return request<AuthSuccessResponse>('/api/auth/me')
 }
@@ -81,11 +89,15 @@ export function logout(): Promise<LogoutSuccessResponse> {
 export function sendMessage(
   sessionId: string,
   input: SendMessageInput
-): Promise<SessionResponse> {
-  return request<SessionResponse>(`/api/sessions/${sessionId}/messages`, {
+): Promise<EnqueueMessageResponse> {
+  return request<EnqueueMessageResponse>(`/api/sessions/${sessionId}/messages`, {
     method: 'POST',
     body: JSON.stringify({
       content: input.content
     })
   })
+}
+
+export function getMessageStatus(messageId: string): Promise<MessageStatusResponse> {
+  return request<MessageStatusResponse>(`/api/messages/${messageId}`)
 }

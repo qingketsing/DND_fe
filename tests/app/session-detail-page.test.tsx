@@ -11,6 +11,7 @@ const routerMock = {
 }
 const getSessionMock = vi.fn()
 const sendMessageMock = vi.fn()
+const getMessageStatusMock = vi.fn()
 
 vi.mock('next/navigation', () => ({
   useRouter: () => routerMock,
@@ -30,7 +31,8 @@ vi.mock('@/lib/auth-context', () => ({
 
 vi.mock('@/lib/api', () => ({
   getSession: (...args: unknown[]) => getSessionMock(...args),
-  sendMessage: (...args: unknown[]) => sendMessageMock(...args)
+  sendMessage: (...args: unknown[]) => sendMessageMock(...args),
+  getMessageStatus: (...args: unknown[]) => getMessageStatusMock(...args)
 }))
 
 describe('SessionDetailPage', () => {
@@ -45,22 +47,10 @@ describe('SessionDetailPage', () => {
       updated_at: ''
     })
     sendMessageMock.mockResolvedValue({
-      id: 's1',
-      user_id: 'u1',
-      title: 'Rules Q&A',
-      channel: 'web',
-      history: [
-        {
-          id: 'm1',
-          user: { id: 'u1', name: 'Qingke' },
-          message: { content: 'How does prepared casting work?' },
-          sequence: 1,
-          source: 'user',
-          created_at: '2026-04-12T12:00:00Z'
-        }
-      ],
-      created_at: '',
-      updated_at: ''
+      message_id: 'm1',
+      job_id: 'job-1',
+      session_id: 's1',
+      status: 'queued'
     })
 
     render(<SessionDetailPage />)

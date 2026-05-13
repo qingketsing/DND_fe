@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createSession, getCurrentUser, getSession, sendMessage } from '@/lib/api'
+import { createSession, getCurrentUser, getMessageStatus, getSession, sendMessage } from '@/lib/api'
 
 const sessionResponse = {
   id: 'sess-1',
@@ -10,6 +10,34 @@ const sessionResponse = {
   history: [],
   created_at: '2026-04-08T00:00:00Z',
   updated_at: '2026-04-08T00:00:00Z'
+}
+
+const enqueueResponse = {
+  message_id: 'msg-1',
+  job_id: 'job-1',
+  session_id: 'sess-1',
+  status: 'queued'
+}
+
+const messageStatusResponse = {
+  message_id: 'msg-1',
+  session_id: 'sess-1',
+  status: 'completed',
+  job: {
+    id: 'job-1',
+    status: 'completed',
+    attempt_count: 1,
+    queued_at: '2026-04-08T00:00:00Z',
+    started_at: '2026-04-08T00:00:01Z',
+    finished_at: '2026-04-08T00:00:05Z',
+    latency_ms: 4000
+  },
+  assistant_reply: {
+    message_id: 'msg-2',
+    content: 'The latch gives way.',
+    reply_to_message_id: 'msg-1',
+    source_job_id: 'job-1'
+  }
 }
 
 describe('api helpers', () => {
@@ -53,14 +81,14 @@ describe('api helpers', () => {
     })
   })
 
-  it('sends only content when posting a message', async () => {
+  it('returns an enqueue response when posting a message', async () => {
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => sessionResponse
+      json: async () => enqueueResponse
     }) as typeof fetch
 
     await expect(sendMessage('sess-1', { content: 'Open the door' })).resolves.toEqual(
-      sessionResponse
+      enqueueResponse
     )
     expect(global.fetch).toHaveBeenCalledWith('/api/sessions/sess-1/messages', {
       method: 'POST',
@@ -71,6 +99,21 @@ describe('api helpers', () => {
       body: JSON.stringify({
         content: 'Open the door'
       })
+    })
+  })
+
+  it('loads message status through the async status endpoint', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => messageStatusResponse
+    }) as typeof fetch
+
+    await expect(getMessageStatus('msg-1')).resolves.toEqual(messageStatusResponse)
+    expect(global.fetch).toHaveBeenCalledWith('/api/messages/msg-1', {
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json'
+      }
     })
   })
 

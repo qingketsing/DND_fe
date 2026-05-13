@@ -60,3 +60,37 @@ export type SessionResponse = {
 export type SendMessageInput = {
   content: string
 }
+
+export type EnqueueMessageResponse = {
+  message_id: string
+  job_id: string
+  session_id: string
+  status: string
+}
+
+export type MessageJobResponse = {
+  id: string
+  status: string
+  attempt_count: number
+  queued_at: string
+  started_at?: string
+  finished_at?: string
+  latency_ms: number
+  last_error_code?: string
+  last_error_message?: string
+}
+
+export type AssistantReplyRecord = {
+  message_id: string
+  content: string
+  reply_to_message_id: string
+  source_job_id: string
+}
+
+export type MessageStatusResponse = {
+  message_id: string
+  session_id: string
+  status: string
+  job: MessageJobResponse
+  assistant_reply?: AssistantReplyRecord
+}

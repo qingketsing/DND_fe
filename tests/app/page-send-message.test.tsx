@@ -42,30 +42,57 @@ describe('Session detail send flow', () => {
     vi.clearAllMocks()
   })
 
-  it('replaces history from the backend response on send', async () => {
+  it('appends the user message immediately and refreshes the session after async completion', async () => {
     const user = userEvent.setup()
 
-    vi.mocked(api.getSession).mockResolvedValue(initialSession)
+    vi.mocked(api.getSession)
+      .mockResolvedValueOnce(initialSession)
+      .mockResolvedValueOnce({
+        ...initialSession,
+        history: [
+          {
+            id: 'msg-1',
+            user: { id: 'user-1', name: 'Player' },
+            message: { content: 'Open the door' },
+            sequence: 1,
+            source: 'user' as const,
+            created_at: '2026-04-08T00:00:00Z'
+          },
+          {
+            id: 'msg-2',
+            user: { id: 'dm', name: 'DM Agent' },
+            message: { content: 'The latch gives way.' },
+            sequence: 2,
+            source: 'agent' as const,
+            created_at: '2026-04-08T00:00:05Z'
+          }
+        ]
+      })
     vi.mocked(api.sendMessage).mockResolvedValue({
-      ...initialSession,
-      history: [
-        {
-          id: 'm1',
-          user: { id: 'user-1', name: 'Player' },
-          message: { content: 'Open the door' },
-          sequence: 1,
-          source: 'user' as const,
-          created_at: '2026-04-08T00:00:00Z'
-        },
-        {
-          id: 'm2',
-          user: { id: 'dm', name: 'DM Agent' },
-          message: { content: 'The latch gives way.' },
-          sequence: 2,
-          source: 'agent' as const,
-          created_at: '2026-04-08T00:00:05Z'
-        }
-      ]
+      message_id: 'msg-1',
+      job_id: 'job-1',
+      session_id: 'sess-1',
+      status: 'queued'
+    })
+    vi.mocked(api.getMessageStatus).mockResolvedValue({
+      message_id: 'msg-1',
+      session_id: 'sess-1',
+      status: 'completed',
+      job: {
+        id: 'job-1',
+        status: 'completed',
+        attempt_count: 1,
+        queued_at: '2026-04-08T00:00:00Z',
+        started_at: '2026-04-08T00:00:01Z',
+        finished_at: '2026-04-08T00:00:05Z',
+        latency_ms: 4000
+      },
+      assistant_reply: {
+        message_id: 'msg-2',
+        content: 'The latch gives way.',
+        reply_to_message_id: 'msg-1',
+        source_job_id: 'job-1'
+      }
     })
 
     render(<SessionDetailPage />)
@@ -76,6 +103,12 @@ describe('Session detail send flow', () => {
 
     await waitFor(() => {
       expect(api.sendMessage).toHaveBeenCalledWith('sess-1', { content: 'Open the door' })
+    })
+
+    expect(await screen.findByText('Open the door')).toBeInTheDocument()
+
+    await waitFor(() => {
+      expect(api.getMessageStatus).toHaveBeenCalledWith('msg-1')
     })
 
     expect(await screen.findByText('The latch gives way.')).toBeInTheDocument()
